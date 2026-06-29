@@ -1,0 +1,1530 @@
+import React, { useState, useEffect, useRef } from 'react';
+
+// --- MOCK DATA ---
+const TALENT_DATA = [
+  {
+    id: "momo-t01",
+    name: "Nguyen Minh Anh",
+    email: "minhanh.nguyen@momotalent.vn",
+    department: "Tech",
+    university: "RMIT University Vietnam",
+    major: "Software Engineering",
+    avatar: "💻",
+    bio: "Passionate developer focusing on scalable microservices and high-performance system design. Enjoys optimizing APIs and exploring cloud architectures.",
+    certifications: ["AWS Certified Developer", "Google Professional Cloud Dev"],
+    prevCompanies: ["VNG Corporation", "FPT Software"],
+    awards: ["Best Hackathon Project 2025", "Dean's List of RMIT"],
+    skills: ["React", "Node.js", "Kubernetes", "Go", "System Design"],
+    quote: "Code is like humor. When you have to explain it, it’s bad."
+  },
+  {
+    id: "momo-t02",
+    name: "Tran Hoang Nam",
+    email: "nam.tranhoang@momotalent.vn",
+    department: "Data",
+    university: "Ho Chi Minh City University of Technology (HCMUT)",
+    major: "Data Science & Artificial Intelligence",
+    avatar: "📊",
+    bio: "Data enthusiast specialized in predictive modeling, ETL pipelines, and delivering insights from high-velocity transaction flows.",
+    certifications: ["TensorFlow Developer", "Databricks Lakehouse Associate"],
+    prevCompanies: ["Shopee", "ZaloPay"],
+    awards: ["1st Place National Math Olympiad", "Data Science Challenge Champion"],
+    skills: ["Python", "Spark", "SQL", "Machine Learning", "Tableau"],
+    quote: "In God we trust, all others must bring data."
+  },
+  {
+    id: "momo-t03",
+    name: "Le Phuong Thao",
+    email: "thao.lephuong@momotalent.vn",
+    department: "Product",
+    university: "Foreign Trade University (FTU)",
+    major: "International Business",
+    avatar: "📱",
+    bio: "User-centric product thinker obsessed with seamless UX. Enjoys translating complex user problems into intuitive payment flows.",
+    certifications: ["Scrum Alliance CSPO", "Nielsen Norman Group UX Certified"],
+    prevCompanies: ["Grab", "MoMo (Internship)"],
+    awards: ["Top 3 Young Marketers 2024", "Excellent Youth Leader Award"],
+    skills: ["User Research", "Agile Roadmap", "A/B Testing", "Figma", "Product Metrics"],
+    quote: "Simple is harder than complex. You have to work hard to make it clean."
+  },
+  {
+    id: "momo-t04",
+    name: "Pham Gia Huy",
+    email: "huy.phamgia@momotalent.vn",
+    department: "Business",
+    university: "National Economics University (NEU)",
+    major: "Finance & Banking",
+    avatar: "💼",
+    bio: "Strategic growth developer with keen eye on market trends, financial modeling, and partnership integrations in FinTech.",
+    certifications: ["CFA Level I", "Fintech Innovations Wharton"],
+    prevCompanies: ["HSBC", "McKinsey & Company (Project Intern)"],
+    awards: ["Best Business Pitch NEU 2025", "Venture Capital Case Finalist"],
+    skills: ["Financial Modeling", "Corporate Strategy", "Market Analysis", "Negotiation"],
+    quote: "Do not wait for opportunities, create them."
+  },
+  {
+    id: "momo-t05",
+    name: "Vo Thi My Linh",
+    email: "linh.vothimy@momotalent.vn",
+    department: "Tech",
+    university: "University of Information Technology (UIT)",
+    major: "Computer Science",
+    avatar: "🚀",
+    bio: "Frontend engineer with absolute focus on pixel-perfection, modern framework animations, and web accessibility standards.",
+    certifications: ["Meta Front-End Developer", "UX/UI Design Specialization"],
+    prevCompanies: ["Axon Active", "KMS Technology"],
+    awards: ["Top 10 Women in Tech VN 2025", "UIT Academic Excellence Scholarship"],
+    skills: ["React Native", "Tailwind CSS", "TypeScript", "Next.js", "Web Performance"],
+    quote: "User experience is everything. If the interface is clunky, the engine underneath doesn't matter."
+  },
+  {
+    id: "momo-t06",
+    name: "Dang Quoc Bao",
+    email: "bao.dangquoc@momotalent.vn",
+    department: "Data",
+    university: "Vietnam National University, HCMC (VNU-HCM)",
+    major: "Quantitative Finance",
+    avatar: "📈",
+    bio: "A analytical mind dedicated to risk modeling, customer lifetime value predictions, and building real-time dashboard solutions.",
+    certifications: ["FRM Part I Certified", "Google Advanced Data Analytics"],
+    prevCompanies: ["VinGroup", "SSI Securities"],
+    awards: ["VNU Research Excellence Award", "Hack the Risk Runner-up"],
+    skills: ["R Studio", "Python", "PowerBI", "Time Series Analysis", "Statistical Modeling"],
+    quote: "Data are just summaries of thousands of stories. Let's tell those stories well."
+  }
+];
+
+const DEPARTMENTS = [
+  {
+    name: "Tech",
+    icon: "💻",
+    description: "The architectural powerhouse building high-concurrency payment engines, security protocols, and scalable microservices architecture for over 30M users.",
+    color: "from-blue-500 to-indigo-600",
+    bgClass: "bg-blue-50",
+    borderClass: "border-blue-200"
+  },
+  {
+    name: "Data",
+    icon: "📊",
+    description: "The intelligence brain modeling consumer behavior, running big-data predictive modeling, and converting petabytes of transactions into actionable business insights.",
+    color: "from-emerald-500 to-teal-600",
+    bgClass: "bg-emerald-50",
+    borderClass: "border-emerald-200"
+  },
+  {
+    name: "Product",
+    icon: "📱",
+    description: "The creative visionaries designing seamless user journeys, defining feature roadmaps, and prioritizing experiences that make financial tasks simple and delightful.",
+    color: "from-purple-500 to-pink-600",
+    bgClass: "bg-purple-50",
+    borderClass: "border-purple-200"
+  },
+  {
+    name: "Business",
+    icon: "💼",
+    description: "The strategic growth engine negotiating mega partnerships, building commercial campaigns, and expanding the merchant ecosystem nationwide.",
+    color: "from-amber-500 to-orange-600",
+    bgClass: "bg-amber-50",
+    borderClass: "border-amber-200"
+  }
+];
+
+export default function App() {
+  const [currentTab, setCurrentTab] = useState('home');
+  const [selectedDept, setSelectedDept] = useState(null);
+  const [selectedTalent, setSelectedTalent] = useState(null);
+  
+  // Game state shared for real-time play
+  const [playerUser, setPlayerUser] = useState(null); // { name: "", email: "" }
+  const [leaderboard, setLeaderboard] = useState([
+    { name: "Phan Hoang Long", email: "long.phan@gmail.com", score: 850, date: "2026-06-29" },
+    { name: "Do Phuong Mai", email: "mai.do@gmail.com", score: 720, date: "2026-06-29" },
+    { name: "Le Anh Tuan", email: "tuan.le@gmail.com", score: 550, date: "2026-06-29" },
+  ]);
+
+  return (
+    <div className="min-h-screen bg-[#FAFAFA] text-[#1E1E24] font-sans flex flex-col selection:bg-[#D43F8D] selection:text-white">
+      
+      {/* HEADER NAVBAR */}
+      <header className="sticky top-0 z-50 bg-white border-b border-gray-100 shadow-sm backdrop-blur-md bg-white/90">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16 sm:h-20">
+            {/* Logo */}
+            <div className="flex items-center space-x-3 cursor-pointer" onClick={() => setCurrentTab('home')}>
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-[#A50064] flex items-center justify-center text-white font-bold text-xl sm:text-2xl shadow-md shadow-pink-200">
+                M
+              </div>
+              <div>
+                <span className="font-extrabold text-lg sm:text-xl tracking-tight text-[#1E1E24]">
+                  MoMo <span className="text-[#A50064]">Talent</span>
+                </span>
+                <div className="text-[10px] text-gray-500 font-semibold uppercase tracking-widest leading-none">
+                  Discovery Hub 2026
+                </div>
+              </div>
+            </div>
+
+            {/* Nav Tabs */}
+            <nav className="hidden md:flex space-x-1 lg:space-x-2 bg-gray-100/80 p-1.5 rounded-xl">
+              {['home', 'departments', 'minigame', 'chatbot'].map((tab) => (
+                <button
+                  key={tab}
+                  onClick={() => {
+                    setCurrentTab(tab);
+                    setSelectedDept(null);
+                  }}
+                  className={`px-4 py-2 rounded-lg text-sm font-bold capitalize transition-all duration-200 ${
+                    currentTab === tab
+                      ? 'bg-[#A50064] text-white shadow-sm'
+                      : 'text-gray-600 hover:text-[#A50064] hover:bg-white/50'
+                  }`}
+                >
+                  {tab === 'chatbot' ? 'AI Chatbot' : tab === 'minigame' ? 'Split Minigame 🎮' : tab}
+                </button>
+              ))}
+            </nav>
+
+            {/* Right Action Button */}
+            <div className="flex items-center space-x-2">
+              <a 
+                href="#departments" 
+                onClick={(e) => {
+                  e.preventDefault();
+                  setCurrentTab('departments');
+                }}
+                className="bg-[#A50064] text-white hover:bg-[#80004e] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-md shadow-pink-100 transition-all transform active:scale-95"
+              >
+                Explore Talents
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile Navigation Bar */}
+        <div className="md:hidden flex justify-around border-t border-gray-100 bg-white py-2">
+          {[
+            { id: 'home', icon: '🏠', label: 'Home' },
+            { id: 'departments', icon: '🏢', label: 'Depts' },
+            { id: 'minigame', icon: '🎮', label: 'Quest' },
+            { id: 'chatbot', icon: '🤖', label: 'AI Chat' }
+          ].map((item) => (
+            <button
+              key={item.id}
+              onClick={() => {
+                setCurrentTab(item.id);
+                setSelectedDept(null);
+              }}
+              className={`flex flex-col items-center justify-center px-3 py-1 rounded-xl transition-colors ${
+                currentTab === item.id ? 'text-[#A50064] font-bold bg-pink-50' : 'text-gray-500'
+              }`}
+            >
+              <span className="text-xl mb-0.5">{item.icon}</span>
+              <span className="text-[10px] uppercase tracking-wider font-semibold">{item.label}</span>
+            </button>
+          ))}
+        </div>
+      </header>
+
+      {/* MAIN BODY CONTENT */}
+      <main className="flex-grow">
+        {currentTab === 'home' && <HomePage onNavigate={setCurrentTab} />}
+        {currentTab === 'departments' && (
+          <DepartmentsPage 
+            selectedDept={selectedDept} 
+            setSelectedDept={setSelectedDept} 
+            selectedTalent={selectedTalent}
+            setSelectedTalent={setSelectedTalent}
+          />
+        )}
+        {currentTab === 'minigame' && (
+          <MinigamePage 
+            playerUser={playerUser} 
+            setPlayerUser={setPlayerUser} 
+            leaderboard={leaderboard} 
+            setLeaderboard={setLeaderboard} 
+          />
+        )}
+        {currentTab === 'chatbot' && <ChatbotPage />}
+      </main>
+
+      {/* FOOTER */}
+      <footer className="bg-[#1E1E24] text-gray-400 py-12 px-6 border-t border-gray-800">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center space-y-6 md:space-y-0">
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-white font-bold text-lg">
+              M
+            </div>
+            <div>
+              <span className="font-extrabold text-white text-md">MoMo Talent 2026</span>
+              <p className="text-xs text-gray-500 mt-0.5">Empowering Vietnam's Next FinTech Leaders</p>
+            </div>
+          </div>
+          <div className="flex space-x-6 text-sm">
+            <button onClick={() => setCurrentTab('home')} className="hover:text-[#D43F8D] transition-colors">Home</button>
+            <button onClick={() => setCurrentTab('departments')} className="hover:text-[#D43F8D] transition-colors">Departments</button>
+            <button onClick={() => setCurrentTab('minigame')} className="hover:text-[#D43F8D] transition-colors">Minigame</button>
+            <button onClick={() => setCurrentTab('chatbot')} className="hover:text-[#D43F8D] transition-colors">AI Assistant</button>
+          </div>
+          <div className="text-center md:text-right text-xs text-gray-600">
+            &copy; 2026 MoMo Talent Team. All rights reserved.<br />
+            Designed for Welcome Day 2026.
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+// ==========================================
+// 1. HOME PAGE MODULE
+// ==========================================
+function HomePage({ onNavigate }) {
+  const [activeValue, setActiveValue] = useState(0);
+
+  const coreValues = [
+    {
+      title: "Customer First 💖",
+      description: "Everything we build puts Vietnamese consumers and merchants at the center. We aim to solve real daily financial hassles.",
+      badge: "User Obsessed"
+    },
+    {
+      title: "Innovation & Speed ⚡",
+      description: "Fast implementation and calculated risk-taking. We lead FinTech transformations through adaptive technologies.",
+      badge: "Pioneering"
+    },
+    {
+      title: "Collaboration & Trust 🤝",
+      description: "We win as one cohesive team. Transparency, trust, and shared wisdom define the true spirit of MoMo Talent community.",
+      badge: "Synergistic"
+    },
+    {
+      title: "Integrity & Excellence 🏆",
+      description: "Uncompromised security, absolute honesty in transactions, and continuous strive towards premium technological metrics.",
+      badge: "High Standard"
+    }
+  ];
+
+  const milestones = [
+    {
+      phase: "Phase 1: Recruitment",
+      date: "Nov - Dec 2025",
+      title: "Selecting the Top 1%",
+      desc: "Thousands of brilliant applicants nationwide filtered through rigorous cognitive, code, and case interviews.",
+      icon: "🎯",
+      completed: true
+    },
+    {
+      phase: "Phase 2: Boot Camp",
+      date: "Jan - Feb 2026",
+      title: "Intensive Fintech Drills",
+      desc: "Hands-on projects supervised directly by MoMo Tech leads, Product directors, and Growth strategists.",
+      icon: "🔥",
+      completed: true
+    },
+    {
+      phase: "Phase 3: Welcome Day",
+      date: "June 2026",
+      title: "The Ultimate Induction",
+      desc: "Entering official squads, meeting mentors, and setting personal targets for the big deployment.",
+      icon: "🎉",
+      completed: false,
+      current: true
+    },
+    {
+      phase: "Phase 4: Impact Delivery",
+      date: "July 2026 Onward",
+      title: "Scale to 30 Million Users",
+      desc: "Deploying high-impact features into production, contributing actively to the financial ecosystem.",
+      icon: "🚀",
+      completed: false
+    }
+  ];
+
+  return (
+    <div className="space-y-16 pb-20">
+      
+      {/* HERO BANNER SECTION */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#1E1E24] via-[#351128] to-[#A50064] text-white py-20 px-4 sm:px-8 lg:px-12">
+        {/* Background Ambient Lights */}
+        <div className="absolute top-10 right-10 w-72 h-72 bg-[#D43F8D]/30 rounded-full filter blur-3xl"></div>
+        <div className="absolute -bottom-10 -left-10 w-96 h-96 bg-[#A50064]/20 rounded-full filter blur-3xl"></div>
+        
+        <div className="max-w-6xl mx-auto relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="lg:col-span-7 space-y-6 text-left">
+            <span className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold bg-[#D43F8D] text-white uppercase tracking-wider animate-bounce">
+              🌟 Welcome Day 2026
+            </span>
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
+              Where Vietnam's <br className="hidden sm:inline" />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-[#D43F8D]">
+                Elite Talents
+              </span> Shape FinTech
+            </h1>
+            <p className="text-base sm:text-lg text-gray-300 max-w-xl">
+              Meet the phenomenal forces behind <strong>MoMo Talent 2026</strong>. Dive deep into their departments, test your familiarity in our gamified arena, and interact with our AI Assistant!
+            </p>
+            <div className="flex flex-wrap gap-4 pt-4">
+              <button
+                onClick={() => onNavigate('departments')}
+                className="bg-white text-[#A50064] hover:bg-pink-50 px-6 py-3.5 rounded-2xl font-extrabold text-sm sm:text-base shadow-xl transform hover:-translate-y-0.5 transition-all"
+              >
+                Browse Departments 🤝
+              </button>
+              <button
+                onClick={() => onNavigate('minigame')}
+                className="bg-[#D43F8D] text-white hover:bg-[#b52a73] px-6 py-3.5 rounded-2xl font-extrabold text-sm sm:text-base border border-pink-400/30 shadow-lg transform hover:-translate-y-0.5 transition-all"
+              >
+                Launch Detective Game 🎮
+              </button>
+            </div>
+          </div>
+          
+          {/* Hero Visual Stat Badges */}
+          <div className="lg:col-span-5 grid grid-cols-2 gap-4">
+            <div className="bg-white/10 backdrop-blur-md p-6 rounded-3xl border border-white/10 hover:border-pink-500/30 transition-all">
+              <div className="text-4xl font-extrabold text-pink-400">04</div>
+              <div className="text-xs font-bold text-gray-300 uppercase tracking-widest mt-2">Departments</div>
+              <div className="text-xs text-gray-400 mt-1">Tech, Data, Product & Business</div>
+            </div>
+            <div className="bg-white/10 backdrop-blur-md p-6 rounded-3xl border border-white/10 hover:border-pink-500/30 transition-all">
+              <div className="text-4xl font-extrabold text-pink-400">1%</div>
+              <div className="text-xs font-bold text-gray-300 uppercase tracking-widest mt-2">Acceptance</div>
+              <div className="text-xs text-gray-400 mt-1">Strict nationwide selection</div>
+            </div>
+            <div className="bg-white/10 backdrop-blur-md p-6 rounded-3xl border border-white/10 hover:border-pink-500/30 transition-all col-span-2">
+              <div className="flex items-center space-x-3">
+                <span className="text-3xl">🇻🇳</span>
+                <div>
+                  <div className="text-lg font-bold text-white">Nationwide Elite</div>
+                  <div className="text-xs text-gray-400">Top university graduates and project builders</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CORE VALUES INTERACTIVE SECTION */}
+      <section className="max-w-6xl mx-auto px-4">
+        <div className="text-center space-y-3 mb-10">
+          <h2 className="text-3xl font-extrabold text-[#1E1E24]">MoMo Talent Pillars & Core Values</h2>
+          <p className="text-gray-500 max-w-xl mx-auto">
+            The fundamental behavioral guidelines that shape every single project and feature shipped in our digital ecosystems.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          {/* Selection buttons */}
+          <div className="lg:col-span-5 space-y-3 flex flex-col justify-center">
+            {coreValues.map((val, idx) => (
+              <button
+                key={idx}
+                onClick={() => setActiveValue(idx)}
+                className={`w-full p-4 rounded-2xl text-left transition-all border flex items-center justify-between ${
+                  activeValue === idx
+                    ? 'bg-white border-[#A50064] shadow-md shadow-pink-50 text-[#A50064]'
+                    : 'bg-white/50 border-gray-100 hover:border-gray-300 text-gray-700'
+                }`}
+              >
+                <span className="font-bold text-md sm:text-lg">{val.title}</span>
+                <span className={`text-[10px] px-2 py-1 rounded-md font-semibold ${
+                  activeValue === idx ? 'bg-pink-100 text-[#A50064]' : 'bg-gray-100 text-gray-500'
+                }`}>
+                  {val.badge}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          {/* Interactive display panel */}
+          <div className="lg:col-span-7 bg-[#1E1E24] text-white p-8 sm:p-10 rounded-3xl relative overflow-hidden flex flex-col justify-between shadow-xl min-h-[250px]">
+            <div className="absolute right-0 bottom-0 text-9xl select-none opacity-5 translate-x-8 translate-y-8 font-black">
+              MOMO
+            </div>
+            <div className="space-y-4">
+              <span className="text-xs font-bold tracking-widest text-[#D43F8D] uppercase">Value Deep-Dive</span>
+              <h3 className="text-2xl sm:text-3xl font-extrabold">{coreValues[activeValue].title}</h3>
+              <p className="text-gray-300 text-sm sm:text-base leading-relaxed">
+                {coreValues[activeValue].description}
+              </p>
+            </div>
+            <div className="mt-8 pt-4 border-t border-gray-800 flex justify-between items-center text-xs text-gray-400">
+              <span>MoMo Talent Handbook Chapter 1</span>
+              <span className="text-pink-400 font-bold">Discover & Conquer &rarr;</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* TIMELINE SECTION */}
+      <section className="max-w-6xl mx-auto px-4 bg-white py-12 rounded-3xl shadow-sm border border-gray-100">
+        <div className="text-center space-y-3 mb-12">
+          <h2 className="text-3xl font-extrabold text-[#1E1E24]">The MMTL 2026 Milestones</h2>
+          <p className="text-gray-500 max-w-xl mx-auto">
+            A comprehensive journey showcasing how individual candidates transform into core drivers of FinTech innovation.
+          </p>
+        </div>
+
+        <div className="relative border-l-2 border-gray-100 ml-4 sm:ml-8 lg:ml-12 space-y-12">
+          {milestones.map((ms, idx) => (
+            <div key={idx} className="relative pl-8 group">
+              {/* Timeline dot */}
+              <div className={`absolute -left-[17px] top-1.5 w-8 h-8 rounded-full flex items-center justify-center text-sm shadow-md transition-all ${
+                ms.current 
+                  ? 'bg-[#A50064] text-white ring-4 ring-pink-100'
+                  : ms.completed 
+                    ? 'bg-emerald-500 text-white' 
+                    : 'bg-gray-100 text-gray-400 border border-gray-200'
+              }`}>
+                {ms.completed ? "✓" : ms.icon}
+              </div>
+
+              {/* Milestone Box */}
+              <div className={`p-6 rounded-2xl border transition-all ${
+                ms.current 
+                  ? 'bg-pink-50/50 border-[#A50064] shadow-sm' 
+                  : 'bg-white border-gray-100 hover:border-gray-200'
+              }`}>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                  <span className="text-xs font-bold text-[#D43F8D] uppercase tracking-wider">{ms.phase}</span>
+                  <span className="text-xs font-medium text-gray-400 bg-gray-50 px-2 py-1 rounded-md">{ms.date}</span>
+                </div>
+                <h4 className="text-lg font-bold text-[#1E1E24] group-hover:text-[#A50064] transition-colors">{ms.title}</h4>
+                <p className="text-gray-500 text-sm mt-1">{ms.desc}</p>
+                {ms.current && (
+                  <span className="inline-flex items-center text-[10px] font-bold text-[#A50064] mt-3 uppercase tracking-widest animate-pulse">
+                    🟢 Happening Now
+                  </span>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+    </div>
+  );
+}
+
+// ==========================================
+// 2. DEPARTMENTS & TALENTS LIST MODULE
+// ==========================================
+function DepartmentsPage({ selectedDept, setSelectedDept, selectedTalent, setSelectedTalent }) {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [activeUniversity, setActiveUniversity] = useState("All");
+
+  const universities = ["All", ...new Set(TALENT_DATA.map(t => t.university))];
+
+  // Filter candidates logic
+  const filteredCandidates = TALENT_DATA.filter(t => {
+    const matchesDept = selectedDept ? t.department.toLowerCase() === selectedDept.name.toLowerCase() : true;
+    const matchesUni = activeUniversity === "All" ? true : t.university === activeUniversity;
+    const matchesSearch = t.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                          t.skills.some(sk => sk.toLowerCase().includes(searchTerm.toLowerCase())) ||
+                          t.major.toLowerCase().includes(searchTerm.toLowerCase());
+    return matchesDept && matchesUni && matchesSearch;
+  });
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 py-12 space-y-12">
+      
+      {/* DEPARTMENT SELECTOR GRID */}
+      <div>
+        <div className="text-center space-y-3 mb-8">
+          <span className="text-xs font-bold text-[#A50064] uppercase tracking-widest">Active Units</span>
+          <h2 className="text-3xl font-extrabold text-[#1E1E24]">MoMo Talent Ecosystem</h2>
+          <p className="text-gray-500 max-w-xl mx-auto">
+            Choose a department below to explore the talent directory, filter details, and check candidate skillsets.
+          </p>
+        </div>
+
+        {/* Dept Grid cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {DEPARTMENTS.map((dept, idx) => {
+            const isSelected = selectedDept?.name === dept.name;
+            const count = TALENT_DATA.filter(t => t.department.toLowerCase() === dept.name.toLowerCase()).length;
+            
+            return (
+              <div
+                key={idx}
+                onClick={() => {
+                  setSelectedDept(isSelected ? null : dept);
+                  setActiveUniversity("All");
+                }}
+                className={`cursor-pointer rounded-3xl p-6 border transition-all duration-300 relative overflow-hidden flex flex-col justify-between ${
+                  isSelected 
+                    ? 'bg-white border-[#A50064] shadow-md shadow-pink-50 ring-2 ring-[#A50064]'
+                    : 'bg-white border-gray-100 hover:border-gray-200 hover:-translate-y-1 shadow-sm'
+                }`}
+              >
+                {/* Visual Top Decorative Circle */}
+                <div className={`absolute top-0 right-0 w-24 h-24 bg-gradient-to-br ${dept.color} opacity-10 rounded-bl-full`}></div>
+                
+                <div className="space-y-4">
+                  <div className="text-4xl">{dept.icon}</div>
+                  <div>
+                    <h3 className="text-xl font-bold text-[#1E1E24] flex items-center justify-between">
+                      <span>{dept.name}</span>
+                      <span className="text-xs font-semibold px-2.5 py-1 bg-gray-100 rounded-full text-gray-500">
+                        {count} Talents
+                      </span>
+                    </h3>
+                    <p className="text-gray-500 text-xs mt-2 leading-relaxed">{dept.description}</p>
+                  </div>
+                </div>
+
+                <div className="mt-6 pt-4 border-t border-gray-100 flex items-center justify-between text-xs font-bold text-[#A50064]">
+                  <span>{isSelected ? "Selected Filter ✓" : "View Team Members"}</span>
+                  <span>&rarr;</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* FILTER & CANDIDATE LIST */}
+      <div className="border-t border-gray-100 pt-12">
+        <div className="bg-white rounded-3xl border border-gray-100 p-6 sm:p-8 space-y-6">
+          
+          {/* Header & Controls */}
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div>
+              <h3 className="text-xl font-bold text-[#1E1E24]">
+                {selectedDept ? `${selectedDept.name} Department Candidates` : "All Talents Directory"} 
+                <span className="text-sm font-semibold text-gray-400 ml-2">({filteredCandidates.length} found)</span>
+              </h3>
+              <p className="text-xs text-gray-500 mt-1">Refine your exploration by searching tags, majors, or filter university.</p>
+            </div>
+
+            {/* Inputs & Filter bar */}
+            <div className="flex flex-wrap gap-3">
+              {/* Search Bar */}
+              <div className="relative min-w-[200px] flex-grow sm:flex-grow-0">
+                <input
+                  type="text"
+                  placeholder="Search skills, major..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full pl-4 pr-10 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#A50064]/20 focus:border-[#A50064]"
+                />
+                <span className="absolute right-3 top-3 text-gray-400">🔍</span>
+              </div>
+
+              {/* University Selector */}
+              <select
+                value={activeUniversity}
+                onChange={(e) => setActiveUniversity(e.target.value)}
+                className="px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#A50064]/20 focus:border-[#A50064] bg-white text-gray-700"
+              >
+                {universities.map((uni, idx) => (
+                  <option key={idx} value={uni}>{uni === "All" ? "All Universities" : uni}</option>
+                ))}
+              </select>
+
+              {/* Reset filter button */}
+              {(selectedDept || searchTerm || activeUniversity !== "All") && (
+                <button
+                  onClick={() => {
+                    setSelectedDept(null);
+                    setSearchTerm("");
+                    setActiveUniversity("All");
+                  }}
+                  className="px-4 py-2.5 rounded-xl bg-gray-100 text-gray-600 font-semibold text-xs hover:bg-gray-200 transition-colors"
+                >
+                  Clear Filters
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* CANDIDATES CARDS VIEW GRID */}
+          {filteredCandidates.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredCandidates.map((talent) => (
+                <div
+                  key={talent.id}
+                  className="border border-gray-100 rounded-3xl p-5 hover:border-[#D43F8D]/30 hover:shadow-lg hover:shadow-pink-50 transition-all flex flex-col justify-between space-y-4 bg-[#FAFAFA]/50"
+                >
+                  {/* Top Header Card */}
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center text-2xl shadow-sm border border-gray-100">
+                        {talent.avatar}
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-[#1E1E24] text-base leading-snug">{talent.name}</h4>
+                        <span className="inline-block text-[10px] px-2 py-0.5 rounded-md bg-pink-100 text-[#A50064] font-bold uppercase mt-1">
+                          {talent.department}
+                        </span>
+                      </div>
+                    </div>
+                    <span className="text-[10px] text-gray-400 font-semibold font-mono bg-white px-2 py-1 rounded-md border border-gray-100">
+                      {talent.id}
+                    </span>
+                  </div>
+
+                  {/* Body Content */}
+                  <div className="space-y-2 text-xs">
+                    <div>
+                      <span className="text-gray-400 font-medium block">University & Major</span>
+                      <p className="text-gray-700 font-bold">{talent.university}</p>
+                      <p className="text-gray-500 italic mt-0.5">{talent.major}</p>
+                    </div>
+
+                    <div>
+                      <span className="text-gray-400 font-medium block">Previous Companies</span>
+                      <div className="flex flex-wrap gap-1 mt-1">
+                        {talent.prevCompanies.map((c, i) => (
+                          <span key={i} className="px-2 py-0.5 rounded bg-white text-gray-600 border border-gray-100 font-semibold">
+                            {c}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <span className="text-gray-400 font-medium block">Core Skills</span>
+                      <div className="flex flex-wrap gap-1 mt-1">
+                        {talent.skills.map((s, i) => (
+                          <span key={i} className="px-2 py-0.5 rounded-full bg-pink-50 text-[#D43F8D] font-semibold">
+                            #{s}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Footer button */}
+                  <button
+                    onClick={() => setSelectedTalent(talent)}
+                    className="w-full py-2.5 rounded-xl bg-white hover:bg-gray-50 border border-gray-100 text-[#A50064] font-extrabold text-xs transition-all flex items-center justify-center space-x-1"
+                  >
+                    <span>View Full Profile</span>
+                    <span>&rarr;</span>
+                  </button>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-12 text-gray-500">
+              <span className="text-4xl block mb-2">🔍</span>
+              <p className="font-bold">No candidates found matching the active criteria.</p>
+              <button
+                onClick={() => {
+                  setSelectedDept(null);
+                  setSearchTerm("");
+                  setActiveUniversity("All");
+                }}
+                className="mt-4 text-xs font-bold text-[#A50064] hover:underline"
+              >
+                Reset Search Filters
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* DETAILED MODAL OVERLAY */}
+      {selectedTalent && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-gray-100 p-6 sm:p-8 space-y-6 relative">
+            
+            {/* Close Button */}
+            <button
+              onClick={() => setSelectedTalent(null)}
+              className="absolute right-6 top-6 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 font-bold transition-colors"
+            >
+              ✕
+            </button>
+
+            {/* Modal Header */}
+            <div className="flex items-center space-x-4">
+              <div className="w-16 h-16 bg-pink-50 rounded-2xl flex items-center justify-center text-4xl shadow-inner border border-pink-100">
+                {selectedTalent.avatar}
+              </div>
+              <div>
+                <h3 className="text-2xl font-extrabold text-[#1E1E24]">{selectedTalent.name}</h3>
+                <div className="flex flex-wrap gap-2 mt-1.5">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#A50064] text-white text-xs font-bold uppercase tracking-wide">
+                    {selectedTalent.department} Squad
+                  </span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-600 text-xs font-medium">
+                    {selectedTalent.id}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Quote block */}
+            <div className="bg-pink-50/50 border-l-4 border-[#A50064] p-4 rounded-r-2xl italic text-gray-600 text-sm">
+              "{selectedTalent.quote}"
+            </div>
+
+            {/* Grid details */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm">
+              <div className="space-y-4">
+                <div>
+                  <span className="text-xs text-gray-400 font-bold uppercase tracking-wider block">Academics</span>
+                  <p className="font-bold text-gray-800 mt-1">{selectedTalent.university}</p>
+                  <p className="text-gray-500 italic text-xs mt-0.5">{selectedTalent.major}</p>
+                </div>
+
+                <div>
+                  <span className="text-xs text-gray-400 font-bold uppercase tracking-wider block">Contact Email</span>
+                  <p className="text-[#A50064] font-medium mt-1 select-all">{selectedTalent.email}</p>
+                </div>
+
+                <div>
+                  <span className="text-xs text-gray-400 font-bold uppercase tracking-wider block">Key Certifications</span>
+                  <ul className="list-disc pl-4 text-gray-600 text-xs mt-1 space-y-1">
+                    {selectedTalent.certifications.map((c, i) => <li key={i}>{c}</li>)}
+                  </ul>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <div>
+                  <span className="text-xs text-gray-400 font-bold uppercase tracking-wider block">About Me</span>
+                  <p className="text-gray-600 text-xs mt-1 leading-relaxed">{selectedTalent.bio}</p>
+                </div>
+
+                <div>
+                  <span className="text-xs text-gray-400 font-bold uppercase tracking-wider block">Awards & Achievements</span>
+                  <div className="space-y-1 mt-1">
+                    {selectedTalent.awards.map((a, i) => (
+                      <div key={i} className="text-xs text-gray-700 flex items-center space-x-1.5">
+                        <span>🏆</span>
+                        <span className="font-semibold">{a}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Skills & Action footer */}
+            <div className="border-t border-gray-100 pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <span className="text-xs text-gray-400 font-bold uppercase tracking-wider block mb-1.5">Expertise Tags</span>
+                <div className="flex flex-wrap gap-1">
+                  {selectedTalent.skills.map((s, i) => (
+                    <span key={i} className="px-2 py-1 rounded bg-gray-100 text-gray-700 text-xs font-semibold">
+                      {s}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                onClick={() => {
+                  const el = document.createElement('textarea');
+                  el.value = selectedTalent.email;
+                  document.body.appendChild(el);
+                  el.select();
+                  document.execCommand('copy');
+                  document.body.removeChild(el);
+                  alert(`Copied ${selectedTalent.name}'s email to clipboard!`);
+                }}
+                className="bg-[#A50064] text-white hover:bg-[#80004e] px-4 py-2.5 rounded-xl text-xs font-bold transition-colors self-end"
+              >
+                Send Pitch / Connect ✉️
+              </button>
+            </div>
+
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
+}
+
+// ==========================================
+// 3. GAMIFIED SPLIT-SCREEN MINIGAME MODULE
+// ==========================================
+function MinigamePage({ playerUser, setPlayerUser, leaderboard, setLeaderboard }) {
+  const [loginName, setLoginName] = useState("");
+  const [loginEmail, setLoginEmail] = useState("");
+  
+  // Game states
+  const [gameState, setGameState] = useState("login"); // login, idle, playing, complete
+  const [questions, setQuestions] = useState([]);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [score, setScore] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(300); // 5 minutes = 300 seconds per question!
+  const [selectedOption, setSelectedOption] = useState(null);
+  const [isAnswerRevealed, setIsAnswerRevealed] = useState(false);
+  const [userAnswerStatus, setUserAnswerStatus] = useState(null); // 'correct', 'incorrect', 'timeout'
+  
+  const timerRef = useRef(null);
+
+  // Automatically login if state already exists globally
+  useEffect(() => {
+    if (playerUser) {
+      setGameState("idle");
+    }
+  }, [playerUser]);
+
+  // Handle countdown logic
+  useEffect(() => {
+    if (gameState === "playing") {
+      timerRef.current = setInterval(() => {
+        setTimeLeft((prev) => {
+          if (prev <= 1) {
+            handleTimeout();
+            return 300;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    }
+    return () => clearInterval(timerRef.current);
+  }, [gameState, currentQuestionIndex]);
+
+  // Handle Timeout
+  const handleTimeout = () => {
+    clearInterval(timerRef.current);
+    setUserAnswerStatus('timeout');
+    setIsAnswerRevealed(true);
+    // Move forward with no points after 2 seconds
+    setTimeout(() => {
+      advanceQuestion(0);
+    }, 2500);
+  };
+
+  // Login handler
+  const handleLoginSubmit = (e) => {
+    e.preventDefault();
+    if (!loginName.trim() || !loginEmail.trim()) return;
+    const user = { name: loginName.trim(), email: loginEmail.trim() };
+    setPlayerUser(user);
+    setGameState("idle");
+  };
+
+  // Generate 5 questions dynamically with EXCLUSION filtering
+  const setupGameQuestions = () => {
+    // 1. Filter out candidate if name matches logged-in user's name
+    const filteredTalents = TALENT_DATA.filter(
+      (talent) => talent.name.toLowerCase() !== playerUser.name.toLowerCase()
+    );
+
+    // Shuffle and slice exactly 5 candidates
+    const shuffled = [...filteredTalents].sort(() => 0.5 - Math.random());
+    const selectedPool = shuffled.slice(0, 5);
+
+    // Generate accurate questions
+    const generated = selectedPool.map((candidate) => {
+      // Correct sentence summarizing their real CV database values
+      const correctText = `${candidate.name} holds ${candidate.certifications[0]} and graduated from ${candidate.university} majoring in ${candidate.major}. Previously worked at ${candidate.prevCompanies.join(' & ')}.`;
+      
+      // Select 3 random other candidates to construct wrong choices (distractors)
+      const otherCandidates = TALENT_DATA.filter((t) => t.id !== candidate.id);
+      const shuffledOthers = [...otherCandidates].sort(() => 0.5 - Math.random());
+
+      // Distractor 1: Same university but wrong major & certifications
+      const distractor1 = `${candidate.name} graduated from ${candidate.university} majoring in ${shuffledOthers[0].major}, holds ${shuffledOthers[1].certifications[0]}, and is famous for saying "${shuffledOthers[0].quote}".`;
+      
+      // Distractor 2: Correct Major but completely wrong previous companies
+      const distractor2 = `${candidate.name} is a seasoned specialist in ${candidate.major} who worked previously at Google, Microsoft, and Meta.`;
+
+      // Distractor 3: Mixes the candidate's name with another person's complete bio
+      const distractor3 = `${candidate.name} graduated from ${shuffledOthers[1].university} in ${shuffledOthers[1].major} and previously served as intern at ${shuffledOthers[2].prevCompanies[0]}.`;
+
+      // Pack answers & shuffle
+      const optionsList = [
+        { text: correctText, isCorrect: true },
+        { text: distractor1, isCorrect: false },
+        { text: distractor2, isCorrect: false },
+        { text: distractor3, isCorrect: false }
+      ].sort(() => 0.5 - Math.random());
+
+      return {
+        candidateName: candidate.name,
+        avatar: candidate.avatar,
+        questionText: `Which of the following information is the most accurate about ${candidate.name}?`,
+        options: optionsList
+      };
+    });
+
+    setQuestions(generated);
+    setCurrentQuestionIndex(0);
+    setScore(0);
+    setTimeLeft(300);
+    setSelectedOption(null);
+    setIsAnswerRevealed(false);
+    setGameState("playing");
+  };
+
+  // Selection trigger
+  const handleOptionClick = (optionIndex, isCorrect) => {
+    if (isAnswerRevealed) return;
+    clearInterval(timerRef.current);
+    setSelectedOption(optionIndex);
+    setIsAnswerRevealed(true);
+
+    if (isCorrect) {
+      setUserAnswerStatus('correct');
+      // Scoring formula: 100 base points + time-bonus (Faster is better!)
+      const timeBonus = Math.floor(timeLeft / 3);
+      const questionScore = 100 + timeBonus;
+      setScore((prev) => prev + questionScore);
+    } else {
+      setUserAnswerStatus('incorrect');
+    }
+  };
+
+  // Next Question flow
+  const advanceQuestion = (awardedScore) => {
+    const nextIndex = currentQuestionIndex + 1;
+    if (nextIndex < questions.length) {
+      setCurrentQuestionIndex(nextIndex);
+      setTimeLeft(300);
+      setSelectedOption(null);
+      setIsAnswerRevealed(false);
+      setUserAnswerStatus(null);
+    } else {
+      // Completed! Add to leaderboard
+      const finalScore = score + (awardedScore || 0);
+      const newEntry = {
+        name: playerUser.name,
+        email: playerUser.email,
+        score: finalScore,
+        date: new Date().toISOString().split('T')[0]
+      };
+      setLeaderboard(prev => [...prev, newEntry].sort((a, b) => b.score - a.score));
+      setGameState("complete");
+    }
+  };
+
+  // Format time beautifully
+  const formatTime = (seconds) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+  };
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 py-8 space-y-10">
+      
+      {/* SECTION BANNER */}
+      <div className="text-center space-y-3">
+        <span className="text-xs font-bold text-[#A50064] uppercase tracking-widest">MoMo Talent Induction Challenge</span>
+        <h2 className="text-3xl font-extrabold text-[#1E1E24]">Welcome Day Discovery Arena</h2>
+        <p className="text-gray-500 max-w-xl mx-auto text-sm">
+          A split-screen diagnostic trivia designed to test how well you know your incoming cohort, assisted in real-time by the custom chatbot.
+        </p>
+      </div>
+
+      {/* LOGIN STATE GATE */}
+      {gameState === "login" && (
+        <div className="bg-white border border-gray-100 rounded-3xl p-8 max-w-md mx-auto shadow-sm space-y-6">
+          <div className="text-center space-y-2">
+            <span className="text-4xl">🎟️</span>
+            <h3 className="text-xl font-bold text-[#1E1E24]">Induction Entry Pass</h3>
+            <p className="text-gray-400 text-xs">Please provide your details below to activate the diagnostic challenges.</p>
+          </div>
+
+          <form onSubmit={handleLoginSubmit} className="space-y-4">
+            <div>
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Your Full Name</label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. Phan Hoang Long"
+                value={loginName}
+                onChange={(e) => setLoginName(e.target.value)}
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#A50064]/20 focus:border-[#A50064]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Email Address</label>
+              <input
+                type="email"
+                required
+                placeholder="e.g. long.phan@gmail.com"
+                value={loginEmail}
+                onChange={(e) => setLoginEmail(e.target.value)}
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#A50064]/20 focus:border-[#A50064]"
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="w-full py-3.5 bg-[#A50064] text-white hover:bg-[#80004e] rounded-xl font-bold text-sm shadow-md shadow-pink-100 transition-all transform active:scale-95"
+            >
+              Sign In & Register Scoreboard
+            </button>
+          </form>
+        </div>
+      )}
+
+      {/* IDLE MAIN STATE - HUB SCREEN */}
+      {gameState === "idle" && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          
+          {/* Welcome Panel */}
+          <div className="lg:col-span-8 bg-white border border-gray-100 rounded-3xl p-6 sm:p-8 space-y-6">
+            <div className="space-y-2">
+              <span className="text-xs font-bold text-[#D43F8D] uppercase tracking-wider">Ready to Play</span>
+              <h3 className="text-2xl font-black text-[#1E1E24]">Chào mừng {playerUser.name}! 👋</h3>
+              <p className="text-gray-500 text-sm">
+                You are registered with <strong>{playerUser.email}</strong>. Ready to see if you can locate the true identities of your future colleagues in the MMTL 2026 Cohort?
+              </p>
+            </div>
+
+            <div className="bg-pink-50 rounded-2xl p-4 flex items-start space-x-3 text-xs text-gray-600 leading-relaxed border border-pink-100/30">
+              <span className="text-lg">💡</span>
+              <div>
+                <strong className="text-[#A50064]">Self-Exclusion Active:</strong> Our database has successfully recognized your details. You will <strong>never</strong> receive trivia questions about yourself to guarantee fair, objective gameplay!
+              </div>
+            </div>
+
+            <button
+              onClick={setupGameQuestions}
+              className="w-full sm:w-auto px-8 py-4 bg-[#A50064] hover:bg-[#80004e] text-white font-extrabold rounded-2xl text-sm tracking-wide shadow-lg shadow-pink-100 transition-all transform active:scale-95"
+            >
+              Start Diagnostic Quiz (5 Questions) 🎮
+            </button>
+          </div>
+
+          {/* Leaderboard panel */}
+          <div className="lg:col-span-4 bg-white border border-gray-100 rounded-3xl p-6 space-y-4">
+            <h4 className="font-extrabold text-[#1E1E24] text-base flex items-center justify-between">
+              <span>Leaderboard</span>
+              <span className="text-xs px-2 py-0.5 bg-pink-100 text-[#A50064] rounded-md font-bold uppercase">Welcome Day Live</span>
+            </h4>
+
+            <div className="space-y-2.5">
+              {leaderboard.map((entry, idx) => (
+                <div key={idx} className="flex items-center justify-between p-3 rounded-xl bg-gray-50/50 border border-gray-100 text-xs">
+                  <div className="flex items-center space-x-2.5">
+                    <span className={`w-5 h-5 rounded-md flex items-center justify-center font-bold ${
+                      idx === 0 ? 'bg-amber-100 text-amber-700' : idx === 1 ? 'bg-slate-100 text-slate-700' : 'bg-orange-50 text-orange-600'
+                    }`}>
+                      {idx + 1}
+                    </span>
+                    <div>
+                      <p className="font-bold text-gray-800">{entry.name}</p>
+                      <p className="text-[10px] text-gray-400">{entry.date}</p>
+                    </div>
+                  </div>
+                  <span className="font-extrabold text-[#A50064]">{entry.score} pts</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* GAMEPLAY ACTIVE - SPLIT-SCREEN LAYOUT */}
+      {gameState === "playing" && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          
+          {/* LEFT SIDE: QUIZ QUESTIONS INTERFACE */}
+          <div className="lg:col-span-7 bg-white border border-gray-100 rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-sm space-y-6">
+            
+            {/* Quiz Header Info */}
+            <div className="flex items-center justify-between border-b border-gray-100 pb-4">
+              <div>
+                <span className="text-xs font-extrabold text-gray-400 uppercase">Question {currentQuestionIndex + 1} of 5</span>
+                <p className="font-black text-gray-800 text-lg sm:text-xl">MMTL Matchmaker</p>
+              </div>
+
+              {/* Countdown Clock Display */}
+              <div className="flex items-center space-x-2 bg-pink-50 px-3.5 py-1.5 rounded-xl border border-pink-100">
+                <span className="text-sm animate-pulse">⏰</span>
+                <span className={`font-mono text-xs sm:text-sm font-black ${timeLeft < 30 ? 'text-red-600' : 'text-[#A50064]'}`}>
+                  {formatTime(timeLeft)}
+                </span>
+              </div>
+            </div>
+
+            {/* Current Question and avatar */}
+            <div className="space-y-4">
+              <div className="flex items-center space-x-3">
+                <span className="text-3xl p-2 bg-pink-50 rounded-xl">{questions[currentQuestionIndex].avatar}</span>
+                <h4 className="font-black text-[#1E1E24] text-base leading-snug">
+                  {questions[currentQuestionIndex].questionText}
+                </h4>
+              </div>
+
+              {/* Options Grid */}
+              <div className="space-y-3 pt-2">
+                {questions[currentQuestionIndex].options.map((option, idx) => {
+                  let btnStyle = "border-gray-100 bg-[#FAFAFA]/50 hover:border-pink-300 hover:bg-pink-50/10 text-gray-700";
+                  let badge = null;
+
+                  if (isAnswerRevealed) {
+                    if (option.isCorrect) {
+                      btnStyle = "border-emerald-500 bg-emerald-50 text-emerald-800 font-bold shadow-md shadow-emerald-50";
+                      badge = "✓ Correct Fact";
+                    } else if (selectedOption === idx) {
+                      btnStyle = "border-red-400 bg-red-50 text-red-800 font-bold";
+                      badge = "✕ Distractor Incorrect";
+                    } else {
+                      btnStyle = "border-gray-100 bg-white opacity-40 text-gray-400";
+                    }
+                  }
+
+                  return (
+                    <button
+                      key={idx}
+                      onClick={() => handleOptionClick(idx, option.isCorrect)}
+                      disabled={isAnswerRevealed}
+                      className={`w-full p-4 rounded-2xl text-left border text-xs sm:text-sm transition-all flex flex-col justify-between items-start space-y-2 ${btnStyle}`}
+                    >
+                      <span className="leading-relaxed">{option.text}</span>
+                      {badge && (
+                        <span className="text-[10px] uppercase tracking-widest font-extrabold px-2 py-0.5 rounded bg-white border">
+                          {badge}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Revealing overlay / Continue action bar */}
+            <div className="pt-4 border-t border-gray-100 flex items-center justify-between">
+              <div>
+                <span className="text-xs text-gray-400 font-semibold block">Total Accumulated Score</span>
+                <span className="text-xl font-black text-[#A50064]">{score} pts</span>
+              </div>
+
+              {isAnswerRevealed && (
+                <button
+                  onClick={() => advanceQuestion()}
+                  className="px-6 py-3 bg-[#A50064] hover:bg-[#80004e] text-white text-xs font-extrabold rounded-xl shadow-lg transition-transform transform active:scale-95"
+                >
+                  {currentQuestionIndex < 4 ? "Next Candidate &rarr;" : "See Final Scoreboard"}
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* RIGHT SIDE: MMTL DETECTIVE CHAT ASSISTANT (Wired directly to Knowledge Base) */}
+          <div className="lg:col-span-5 flex flex-col bg-slate-900 text-white rounded-3xl overflow-hidden shadow-xl min-h-[450px]">
+            <div className="p-4 bg-slate-800 border-b border-slate-700 flex items-center justify-between">
+              <div className="flex items-center space-x-2.5">
+                <span className="text-xl">🕵️‍♂️</span>
+                <div>
+                  <h4 className="font-extrabold text-sm text-pink-400">MMTL Detective Assistant</h4>
+                  <p className="text-[10px] text-gray-400">Live candidate verification engine</p>
+                </div>
+              </div>
+              <span className="text-[9px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full uppercase tracking-wider font-extrabold">Online</span>
+            </div>
+
+            {/* Chatbot module rendered internally for perfect Split play */}
+            <div className="flex-grow flex flex-col overflow-hidden">
+              <ChatbotModule isSplitScreen={true} />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* GAME COMPLETE OVERLAY SCREEN */}
+      {gameState === "complete" && (
+        <div className="bg-white border border-gray-100 rounded-3xl p-8 max-w-xl mx-auto text-center space-y-6 shadow-sm">
+          <span className="text-6xl animate-bounce inline-block">🏆</span>
+          <h3 className="text-2xl font-black text-[#1E1E24]">Induction Challenge Completed!</h3>
+          <p className="text-sm text-gray-500 max-w-md mx-auto">
+            Phenomenal effort! You managed to solve all directory questions for the incoming cohort and secured a high position on the scoreboard.
+          </p>
+
+          <div className="bg-pink-50 p-6 rounded-2xl border border-pink-100 inline-block">
+            <span className="text-xs uppercase font-extrabold text-[#D43F8D] tracking-wider block">Your Final Score</span>
+            <span className="text-4xl font-black text-[#A50064]">{score} Points</span>
+          </div>
+
+          <div className="space-y-3 pt-2">
+            <button
+              onClick={() => {
+                setGameState("idle");
+              }}
+              className="w-full py-3 bg-[#A50064] hover:bg-[#80004e] text-white text-sm font-bold rounded-xl shadow-md transition-all"
+            >
+              Play Challenge Again 🔄
+            </button>
+            <button
+              onClick={() => {
+                setPlayerUser(null);
+                setGameState("login");
+              }}
+              className="w-full py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-bold rounded-xl transition-all"
+            >
+              Sign out & Switch User
+            </button>
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
+}
+
+// ==========================================
+// 4. MMTL DETECTIVE AI CHATBOT MODULE
+// ==========================================
+function ChatbotPage() {
+  return (
+    <div className="max-w-4xl mx-auto px-4 py-12 space-y-8">
+      {/* Title */}
+      <div className="text-center space-y-3">
+        <span className="text-xs font-bold text-[#A50064] uppercase tracking-widest">Natural Language Assistant</span>
+        <h2 className="text-3xl font-extrabold text-[#1E1E24]">MMTL Detective Agent</h2>
+        <p className="text-gray-500 max-w-xl mx-auto text-sm">
+          Equipped with extensive candidate database verification protocols. Ask any question about the MoMo Talent 2026 participants.
+        </p>
+      </div>
+
+      <div className="bg-[#1E1E24] text-white rounded-3xl overflow-hidden shadow-xl border border-gray-800 flex flex-col h-[550px]">
+        {/* Chat window Header */}
+        <div className="bg-gradient-to-r from-[#A50064] to-[#D43F8D] p-5 text-white flex items-center justify-between">
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center text-xl">
+              🕵️‍♂️
+            </div>
+            <div>
+              <h4 className="font-bold text-sm sm:text-base">Detective Database Verified</h4>
+              <span className="text-[10px] bg-pink-100 text-[#A50064] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full inline-block mt-0.5">
+                Wired To Cohort Data
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex-grow flex flex-col overflow-hidden">
+          <ChatbotModule isSplitScreen={false} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ==========================================
+// INTERNAL REUSABLE CHATBOT ENGINE
+// ==========================================
+function ChatbotModule({ isSplitScreen }) {
+  const [messages, setMessages] = useState([
+    {
+      sender: 'ai',
+      text: "Xin chào! Tôi là MMTL Detective. Bạn cần tra cứu lý lịch, sở thích, trường học hay kinh nghiệm của thành viên nào trong danh sách MoMo Talent 2026?"
+    }
+  ]);
+  const [inputValue, setInputValue] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const scrollRef = useRef(null);
+
+  const presetChips = isSplitScreen
+    ? ["Tell me about Minh Anh", "Nam Tran Hoang", "Product Department"]
+    : ["Tell me about Nguyen Minh Anh", "Show Le Phuong Thao info", "Who is Dang Quoc Bao?", "Tech Squad skills"];
+
+  const scrollToBottom = () => {
+    scrollRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages, isLoading]);
+
+  // Handle message logic with strict search logic
+  const handleSendMessage = async (queryText) => {
+    if (!queryText.trim()) return;
+
+    const userMsg = { sender: 'user', text: queryText };
+    setMessages((prev) => [...prev, userMsg]);
+    setInputValue("");
+    setIsLoading(true);
+
+    // Clean up query for parsing
+    const normalizedQuery = queryText.toLowerCase().trim();
+
+    // STRICT CHECK: Is query about info in the candidate database?
+    let matchedTalents = TALENT_DATA.filter((talent) => {
+      const nameParts = talent.name.toLowerCase().split(' ');
+      // Match full name or any of the key name segments
+      return normalizedQuery.includes(talent.name.toLowerCase()) || 
+             nameParts.some(part => part.length > 2 && normalizedQuery.includes(part));
+    });
+
+    // Check departments if no exact candidate matched
+    let matchedDepts = DEPARTMENTS.filter((dept) =>
+      normalizedQuery.includes(dept.name.toLowerCase())
+    );
+
+    let answerText = "";
+
+    if (matchedTalents.length > 0) {
+      // Found candidate details. Return extremely accurate summary!
+      const talent = matchedTalents[0];
+      answerText = `🔍 DETECTIVE REPORT on **${talent.name}** (${talent.id}):
+- **Squad:** ${talent.department} Squad
+- **Academics:** ${talent.university} (${talent.major})
+- **Certifications:** ${talent.certifications.join(', ')}
+- **Past Work Experience:** ${talent.prevCompanies.join(', ')}
+- **Awards:** ${talent.awards.join(', ')}
+- **Core Competencies:** ${talent.skills.join(', ')}
+- **Personal Quote:** "${talent.quote}"
+- **Professional Bio:** ${talent.bio}
+- **Direct Contact:** ${talent.email}`;
+    } else if (normalizedQuery.includes("department") || matchedDepts.length > 0) {
+      const dept = matchedDepts[0] || DEPARTMENTS[0];
+      const deptMembers = TALENT_DATA.filter(t => t.department.toLowerCase() === dept.name.toLowerCase());
+      answerText = `🏢 **${dept.name} Department Overview**:
+${dept.description}
+
+👥 **Current Squad Members:**
+${deptMembers.map(m => `- ${m.name} (${m.university})`).join('\n')}`;
+    } else if (normalizedQuery.includes("value") || normalizedQuery.includes("pillar") || normalizedQuery.includes("culture")) {
+      answerText = `💖 **MoMo Core Pillars**:
+1. Customer First 💖 - Putting Vietnamese merchants and consumers first.
+2. Innovation & Speed ⚡ - Fast execution & calculated risk-taking.
+3. Collaboration & Trust 🤝 - Synergistic communication.
+4. Integrity & Excellence 🏆 - Premium security and transaction metrics.`;
+    } else {
+      // MANDATORY CRITICAL FALLBACK PHRASE for any info NOT in the database:
+      answerText = "Thông tin này bạn chủ động làm quen và hỏi trực tiếp bạn ấy nhé! 😉";
+    }
+
+    // Call designated Gemini API if online, but use structured local response for database integrity & fallback
+    const apiKey = "";
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+    const executeCallWithBackoff = async (retries = 3, delay = 1000) => {
+      try {
+        const payload = {
+          contents: [{ parts: [{ text: `Answer this query: "${queryText}". If it asks about any of these candidates: Minh Anh, Hoang Nam, Phuong Thao, Gia Huy, My Linh, Quoc Bao, synthesize this data strictly: ${JSON.stringify(matchedTalents)}. If it's about anything else, you must output exactly: "Thông tin này bạn chủ động làm quen và hỏi trực tiếp bạn ấy nhé! 😉"` }] }],
+          systemInstruction: { parts: [{ text: `You are the MMTL Detective assistant. Speak friendly. If the user asks about info not in the candidates list, output exactly: "Thông tin này bạn chủ động làm quen và hỏi trực tiếp bạn ấy nhé! 😉" without translating it.` }] }
+        };
+
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) throw new Error("API Issue");
+        const result = await response.json();
+        return result.candidates?.[0]?.content?.parts?.[0]?.text;
+      } catch (err) {
+        if (retries > 0) {
+          await new Promise(res => setTimeout(res, delay));
+          return executeCallWithBackoff(retries - 1, delay * 2);
+        } else {
+          throw err;
+        }
+      }
+    };
+
+    try {
+      // If we matched database values, prioritize accurate structured data to help them cheat/learn!
+      if (matchedTalents.length > 0 || matchedDepts.length > 0) {
+        setTimeout(() => {
+          setMessages((prev) => [...prev, { sender: 'ai', text: answerText }]);
+          setIsLoading(false);
+        }, 600);
+      } else {
+        // Run generative fallback
+        const aiResponse = await executeCallWithBackoff();
+        setMessages((prev) => [...prev, { sender: 'ai', text: aiResponse }]);
+        setIsLoading(false);
+      }
+    } catch (e) {
+      // Safe localized fallback rendering matching requirement
+      setTimeout(() => {
+        setMessages((prev) => [...prev, { sender: 'ai', text: answerText }]);
+        setIsLoading(false);
+      }, 500);
+    }
+  };
+
+  return (
+    <div className="flex-grow flex flex-col h-full">
+      {/* Scrollable messages container */}
+      <div className={`flex-grow p-4 overflow-y-auto space-y-4 ${isSplitScreen ? 'bg-slate-950/80' : 'bg-[#FAFAFA]/10'}`}>
+        {messages.map((msg, index) => {
+          const isUser = msg.sender === 'user';
+          return (
+            <div key={index} className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
+              <div
+                className={`max-w-[85%] rounded-2xl p-3 text-xs leading-relaxed whitespace-pre-wrap ${
+                  isUser
+                    ? 'bg-[#A50064] text-white rounded-br-none'
+                    : isSplitScreen 
+                      ? 'bg-slate-800 text-slate-200 rounded-bl-none border border-slate-700'
+                      : 'bg-[#1E1E24]/60 text-gray-200 rounded-bl-none border border-gray-800'
+                }`}
+              >
+                {msg.text}
+              </div>
+            </div>
+          );
+        })}
+
+        {isLoading && (
+          <div className="flex justify-start">
+            <div className={`rounded-2xl rounded-bl-none p-3 max-w-[80%] ${isSplitScreen ? 'bg-slate-800' : 'bg-gray-800'}`}>
+              <span className="inline-flex space-x-1">
+                <span className="w-1.5 h-1.5 bg-pink-400 rounded-full animate-bounce"></span>
+                <span className="w-1.5 h-1.5 bg-pink-500 rounded-full animate-bounce [animation-delay:0.2s]"></span>
+                <span className="w-1.5 h-1.5 bg-pink-600 rounded-full animate-bounce [animation-delay:0.4s]"></span>
+              </span>
+            </div>
+          </div>
+        )}
+
+        <div ref={scrollRef} />
+      </div>
+
+      {/* Suggestion Chips */}
+      <div className={`px-4 py-2 border-t flex flex-wrap gap-1.5 ${isSplitScreen ? 'bg-slate-900 border-slate-800' : 'bg-[#1E1E24] border-gray-800'}`}>
+        {presetChips.map((chip, idx) => (
+          <button
+            key={idx}
+            onClick={() => handleSendMessage(chip)}
+            className={`text-[9px] sm:text-[10px] px-2.5 py-1 rounded-full border transition-all ${
+              isSplitScreen 
+                ? 'bg-slate-800 border-slate-700 hover:border-pink-500 hover:bg-pink-900/10 text-gray-300' 
+                : 'bg-gray-800 border-gray-700 hover:border-pink-500 text-gray-300'
+            }`}
+          >
+            {chip}
+          </button>
+        ))}
+      </div>
+
+      {/* Input Form */}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleSendMessage(inputValue);
+        }}
+        className={`p-3 border-t flex items-center space-x-2 ${isSplitScreen ? 'bg-slate-900 border-slate-800' : 'bg-[#1E1E24] border-gray-800'}`}
+      >
+        <input
+          type="text"
+          placeholder="Ask detective about a candidate..."
+          value={inputValue}
+          onChange={(e) => setInputValue(e.target.value)}
+          disabled={isLoading}
+          className={`flex-grow px-3 py-2 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-[#A50064] ${
+            isSplitScreen 
+              ? 'bg-slate-800 border border-slate-700 text-white' 
+              : 'bg-gray-850 border border-gray-700 text-white'
+          }`}
+        />
+        <button
+          type="submit"
+          disabled={isLoading || !inputValue.trim()}
+          className="bg-[#A50064] hover:bg-[#80004e] text-white px-4 py-2 rounded-xl font-bold text-xs transition-all disabled:opacity-50"
+        >
+          Check ⚡
+        </button>
+      </form>
+    </div>
+  );
+}
